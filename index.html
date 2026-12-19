@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Entry Roadmap</title>
+<meta name="theme-color" content="#ffd84a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--slate:light-dark(#5b6673,#9aa5b1);--line:light-dark(#e6e9ed,#262d35);--card:light-dark(#f5f7f9,#171c22);--y:#ffd84a;--yink:#101418;--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--y);color:var(--yink);padding:calc(18px + env(safe-area-inset-top)) 0 20px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hero h1{margin:0;font-size:15px;font-weight:700}
+.sync{font-size:13px;opacity:.75}
+.big{display:flex;align-items:flex-end;gap:14px;margin:14px 0 4px}
+.pct{font-size:68px;font-weight:800;line-height:.9;letter-spacing:-2px}
+.rankbox{padding-bottom:6px}
+.rankbox small{display:block;font-size:13px;opacity:.75}
+.rankbox b{font-size:20px}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:14px}
+.path div{height:8px;border-radius:4px;background:rgba(16,20,24,.15);overflow:hidden}
+.path i{display:block;height:100%;background:var(--yink)}
+.path-l{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;font-size:12px;margin-top:4px;opacity:.8}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.chip{background:rgba(255,255,255,.55);border-radius:12px;padding:8px 10px}
+.chip b{display:block;font-size:20px;line-height:1.2}
+.chip small{font-size:12px;opacity:.75}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="top"><h1>Data Entry Roadmap</h1><span class="sync" id="sync">Offline ready</span></div>
+    <div class="big"><span class="pct" id="pct">0%</span><div class="rankbox"><small>Rank sekarang</small><b id="rank">Newbie</b></div></div>
+    <div class="path" id="path"></div>
+    <div class="path-l"><span>Pemula</span><span>Menengah</span><span>Mahir</span><span>Expert</span><span>Side job</span></div>
+    <div class="chips">
+      <div class="chip"><b id="xp">0</b><small>XP</small></div>
+      <div class="chip"><b id="streak">0</b><small>Hari streak</small></div>
+      <div class="chip"><b id="best">–</b><small>Best WPM</small></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding-top:16px}
+.view{display:none}.view.on{display:block}
+.lv{border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.lv-h{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:14px;text-align:start;min-height:64px}
+.num{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:var(--card)}
+.lv.full .num{background:var(--y);color:var(--yink)}
+.lv-t{flex:1}
+.lv-t b{display:block;font-size:17px}
+.lv-t small{color:var(--slate);font-size:13px}
+.lv-p{font-weight:800}
+.lv-bar{height:4px;background:var(--line)}.lv-bar i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.lv-b{display:none;padding:4px 14px 14px}
+.lv.open .lv-b{display:block}
+.lock{font-size:13px;color:var(--slate);background:var(--card);border-radius:10px;padding:8px 10px;margin:8px 0}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--slate);background:none;display:grid;place-items:center;margin-top:1px}
+.task.done .box{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tx{flex:1;background:none;border:0;padding:2px 0;text-align:start;font-size:15px}
+.task.done .tx{color:var(--slate);text-decoration:line-through}
+.tx small{display:block;font-size:12px;text-decoration:none;color:var(--ok)}
+.mini{flex:none;background:none;border:0;color:var(--slate);font-size:13px;font-weight:700;min-width:44px;min-height:32px;border-radius:8px}
+.mini.has{color:var(--ink);background:var(--card)}
+.note{width:100%;margin:0 0 6px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:16px;min-height:64px;resize:vertical}
+.add{display:flex;gap:8px;margin-top:12px}
+input[type=text],input[type=number],input[type=date],textarea.inp{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;min-height:44px;background:var(--card);white-space:nowrap}
+.btn.y{background:var(--y);color:var(--yink)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.red{background:#d64545;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+</style>
+<main class="wrap">
+  <section class="view on" id="v-road"></section>
+
+<style>
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card p{margin:0 0 12px;color:var(--slate);font-size:14px}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:14px}
+.heat div{aspect-ratio:1;border-radius:6px;background:var(--card);font-size:11px;display:grid;place-items:center;color:var(--slate)}
+.heat .on{background:var(--y);color:var(--yink);font-weight:700}
+.heat .td{outline:2px solid var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1 1 90px}
+#chart{width:100%;height:140px;display:block;margin-top:14px}
+.log{list-style:none;margin:10px 0 0;padding:0;max-height:220px;overflow:auto}
+.log li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+</style>
+  <section class="view" id="v-prog">
+    <div class="card">
+      <h2>Streak belajar</h2>
+      <p>Tap tiap hari abis belajar. 15 menit juga udah dihitung.</p>
+      <button class="btn y" id="checkin" style="width:100%">Gue belajar hari ini</button>
+      <div class="heat" id="heat"></div>
+    </div>
+    <div class="card">
+      <h2>Log kecepatan ngetik</h2>
+      <p>Tes di monkeytype atau 10fastfingers, terus catat di sini.</p>
+      <div class="row">
+        <input type="number" id="wpm" inputmode="numeric" placeholder="WPM" min="1">
+        <input type="number" id="acc" inputmode="numeric" placeholder="Akurasi %" min="1" max="100">
+        <button class="btn dark" id="addwpm">Catat</button>
+      </div>
+      <svg id="chart"></svg>
+      <ul class="log" id="log"></ul>
+    </div>
+  </section>
+
+  <section class="view" id="v-set">
+    <div class="card">
+      <h2>Target side job pertama</h2>
+      <p id="cd">Belum ada target.</p>
+      <input type="date" id="target">
+    </div>
+    <div class="card">
+      <h2>Backup</h2>
+      <p>Data kesimpen di HP ini aja. Rutin backup ya, apalagi sebelum clear data browser atau ganti HP.</p>
+      <div class="row"><button class="btn" id="dl">Download backup</button><button class="btn" id="copy">Copy data</button><label class="btn">Import file<input type="file" id="impfile" accept=".json,application/json" hidden></label></div>
+      <textarea class="inp" id="imp" rows="3" placeholder="Paste data backup di sini…" style="margin-top:10px"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn dark" id="doimp">Import</button></div>
+    </div>
+    <div class="card">
+      <h2>Reset</h2>
+      <p>Hapus semua centang, catatan, streak, dan log WPM.</p>
+      <div class="row" id="resetrow"><button class="btn red" id="reset">Reset semua progress</button></div>
+    </div>
+  </section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+.tabs .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabs button{background:none;border:0;min-height:60px;font-weight:700;font-size:14px;color:var(--slate);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs button.on{color:var(--ink)}
+.tabs button.on::before{content:"";width:28px;height:4px;border-radius:2px;background:var(--y)}
+.tabs button:not(.on)::before{content:"";width:28px;height:4px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);font-weight:700;padding:10px 16px;border-radius:99px;transition:.25s;z-index:10;white-space:nowrap;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+</style>
+<nav class="tabs"><div class="wrap">
+  <button class="on" data-v="v-road">Roadmap</button>
+  <button data-v="v-prog">Progress</button>
+  <button data-v="v-set">Setting</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const ROADMAP=[
+ {id:"l1",name:"Pemula",tag:"Fondasi",tasks:["Ngetik 10 jari tanpa liat keyboard (target 35–40 WPM)","Hafal shortcut dasar: Ctrl+C/V/X/Z, Ctrl+F, Alt+Tab, Ctrl+Shift+Arrow","Microsoft Word / Google Docs dasar (format, tabel, heading)","Excel / Google Sheets dasar: input data, format cell, sort & filter","Manajemen file & folder yang rapi (naming convention)","Nulis email profesional yang singkat & jelas"]},
+ {id:"l2",name:"Menengah",tag:"Skill inti",tasks:["Ngetik 55–60 WPM dengan akurasi ≥ 95%","Formula wajib: SUM, IF, COUNTIF, VLOOKUP / XLOOKUP, CONCAT","Data validation & dropdown list","Data cleaning: TRIM, PROPER, remove duplicates, text to columns","Konversi PDF / gambar ke Excel dengan rapi","Bikin Google Form + rekap otomatis ke Sheets","Latihan: input & rapihin 200 baris data dummy"]},
+ {id:"l3",name:"Mahir",tag:"Produktif",tasks:["Pivot Table & Pivot Chart","Conditional formatting untuk cek error data","Power Query dasar (gabung & bersihin data)","Web research: kumpulin data (leads, kontak bisnis) ke spreadsheet","Coba input data di CRM (HubSpot / Zoho versi gratis)","Ngetik 65–70 WPM, akurasi ≥ 97%","QA data: self-check sampai akurasi 99%"]},
+ {id:"l4",name:"Expert",tag:"Otomasi",tasks:["Macro / VBA dasar atau Google Apps Script","Otomasi simpel pakai Zapier / Make","OCR tools buat ekstrak data dari scan","SQL dasar: SELECT, WHERE, JOIN, GROUP BY","Bikin dashboard sederhana dari data hasil input","Bikin template & SOP kerja sendiri biar konsisten"]},
+ {id:"l5",name:"Side job",tag:"Cuan",tasks:["Portofolio: 3 sampel project (cleaning, web research, PDF→Excel)","Bikin profil di Upwork / Fiverr / Projects.co.id / LinkedIn","Tentukan rate & paket jasa","Kirim 10 proposal / lamaran freelance","Dapet klien pertama","Dapet review bintang 5 pertama","Dapet repeat client"]}
+];
+const RANKS=[[0,"Newbie"],[15,"Pemula serius"],[35,"Operator data"],[55,"Data ninja"],[75,"Data expert"],[95,"Freelancer pro"]];
+const LS="deRoadmap";
+const blank=()=>({done:{},notes:{},custom:{},checkins:[],wpm:[],target:"",open:"l1",t:0});
+let S=blank(),openNote=null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=()=>iso(new Date());
+const shift=(s,n)=>{const[y,m,d]=s.split("-").map(Number);return iso(new Date(y,m-1,d+n))};
+const fmt=s=>{const[y,m,d]=s.split("-");return `${+d}/${+m}/${y.slice(2)}`};
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove("on"),1800)};
+const norm=v=>Object.assign(blank(),v||{});
+
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS))}catch{return null}}
+function save(){
+  S.t=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch{}
+}
+
+const tasksOf=lv=>lv.tasks.map((text,i)=>({key:`${lv.id}-${i}`,text})).concat((S.custom[lv.id]||[]).map(c=>({key:c.id,text:c.text,custom:1})));
+const lvPct=lv=>{const t=tasksOf(lv);return t.length?Math.round(t.filter(x=>S.done[x.key]).length/t.length*100):0};
+function stats(){let tot=0,dn=0,xp=0;ROADMAP.forEach((lv,i)=>tasksOf(lv).forEach(t=>{tot++;if(S.done[t.key]){dn++;xp+=10*(i+1)}}));return{pct:tot?Math.round(dn/tot*100):0,xp:xp+S.checkins.length*5}}
+function streak(){const s=new Set(S.checkins);let d=today(),n=0;if(!s.has(d))d=shift(d,-1);while(s.has(d)){n++;d=shift(d,-1)}return n}
+const best=()=>S.wpm.reduce((m,x)=>Math.max(m,x.w),0);
+
+function head(){
+  const{pct,xp}=stats();
+  $("pct").textContent=pct+"%";$("xp").textContent=xp;$("streak").textContent=streak();$("best").textContent=best()||"–";
+  $("rank").textContent=RANKS.filter(r=>pct>=r[0]).pop()[1];
+  $("path").innerHTML=ROADMAP.map(lv=>`<div><i style="width:${lvPct(lv)}%"></i></div>`).join("");
+}
+
+function road(){
+  $("v-road").innerHTML=ROADMAP.map((lv,li)=>{
+    const p=lvPct(lv),locked=li>0&&lvPct(ROADMAP[li-1])<60;
+    return `<div class="lv${S.open===lv.id?" open":""}${p===100?" full":""}" data-l="${lv.id}">
+      <button class="lv-h" data-act="tog"><span class="num">${li+1}</span><span class="lv-t"><b>${lv.name}</b><small>${lv.tag} · ${tasksOf(lv).filter(t=>S.done[t.key]).length}/${tasksOf(lv).length} task</small></span><span class="lv-p">${p}%</span></button>
+      <div class="lv-bar"><i style="width:${p}%"></i></div>
+      <div class="lv-b">${locked?`<div class="lock">Saran: beresin 60% level ${li} dulu. Tetep bisa dicentang kok.</div>`:""}
+      ${tasksOf(lv).map(t=>{const d=S.done[t.key],n=S.notes[t.key];return `<div class="task${d?" done":""}" data-k="${esc(t.key)}">
+        <button class="box" data-act="chk" aria-label="Centang">${d?"✓":""}</button>
+        <button class="tx" data-act="chk">${esc(t.text)}${d?`<small>Selesai ${fmt(d)}</small>`:""}</button>
+        <button class="mini${n?" has":""}" data-act="note">Note</button>${t.custom?`<button class="mini" data-act="del" aria-label="Hapus">✕</button>`:""}
+      </div>${openNote===t.key?`<textarea class="note" data-k="${esc(t.key)}" placeholder="Link materi, hasil latihan, catatan…">${esc(n||"")}</textarea>`:""}`}).join("")}
+      <div class="add"><input type="text" placeholder="Tambah task sendiri…" data-add="${lv.id}"><button class="btn dark" data-act="add">Tambah</button></div>
+      </div></div>`}).join("");
+}
+
+function prog(){
+  const t=today(),s=new Set(S.checkins);
+  $("checkin").disabled=s.has(t);$("checkin").textContent=s.has(t)?"Udah check-in hari ini ✓":"Gue belajar hari ini";
+  let h="";for(let i=27;i>=0;i--){const d=shift(t,-i);h+=`<div class="${s.has(d)?"on":""}${i===0?" td":""}" title="${d}">${+d.slice(8)}</div>`}
+  $("heat").innerHTML=h;
+  $("log").innerHTML=S.wpm.map((x,i)=>({...x,i})).reverse().map(x=>`<li><span>${fmt(x.d)}</span><span><b>${x.w}</b> WPM${x.a?` · ${x.a}%`:""} <button class="mini" data-i="${x.i}" aria-label="Hapus">✕</button></span></li>`).join("")||`<li style="color:var(--slate)">Belum ada log.</li>`;
+  chart();
+}
+function chart(){
+  const svg=$("chart"),W=svg.clientWidth||300,H=140,d=S.wpm.slice(-20),p=24;
+  if(d.length<2){svg.innerHTML=`<text x="0" y="70" fill="currentColor" opacity=".5" font-size="13">Catat minimal 2x buat liat grafik</text>`;return}
+  const mx=Math.max(80,...d.map(x=>x.w)),X=i=>p+i*(W-p-8)/(d.length-1),Y=v=>H-16-v/mx*(H-28);
+  const g=[40,60].map(v=>`<line x1="${p}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".15" stroke-dasharray="4 4"/><text x="0" y="${Y(v)+4}" font-size="11" fill="currentColor" opacity=".5">${v}</text>`).join("");
+  const pts=d.map((x,i)=>`${X(i)},${Y(x.w)}`).join(" ");
+  svg.innerHTML=g+`<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.5"/>`+d.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.w)}" r="4" fill="#ffd84a" stroke="currentColor" stroke-width="1.5"/>`).join("");
+}
+function sett(){
+  $("target").value=S.target||"";
+  if(!S.target){$("cd").textContent="Belum ada target. Pasang biar ada deadline.";return}
+  const[y,m,d]=S.target.split("-").map(Number),n=Math.round((new Date(y,m-1,d)-new Date(new Date().toDateString()))/864e5);
+  $("cd").textContent=n>=0?`${n} hari lagi menuju target. Gas terus.`:`Target lewat ${-n} hari. Set ulang aja, santai.`;
+}
+const all=()=>{head();road();prog();sett()};
+
+new ResizeObserver(chart).observe($("chart"));
+
+$("v-road").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const lvEl=b.closest(".lv"),lv=ROADMAP.find(l=>l.id===lvEl.dataset.l),li=ROADMAP.indexOf(lv),k=b.closest(".task")?.dataset.k,a=b.dataset.act;
+  if(a==="tog"){S.open=S.open===lv.id?"":lv.id;save();road();return}
+  if(a==="chk"){const was=S.done[k];if(was)delete S.done[k];else S.done[k]=today();save();head();road();
+    if(!was)toast(lvPct(lv)===100?`Level ${lv.name} beres! Mantap.`:`+${10*(li+1)} XP`);return}
+  if(a==="note"){openNote=openNote===k?null:k;road();if(openNote)document.querySelector(`textarea.note`)?.focus();return}
+  if(a==="del"){S.custom[lv.id]=S.custom[lv.id].filter(c=>c.id!==k);delete S.done[k];delete S.notes[k];save();all();return}
+  if(a==="add"){const inp=lvEl.querySelector("[data-add]"),v=inp.value.trim();if(!v)return;(S.custom[lv.id]=S.custom[lv.id]||[]).push({id:`${lv.id}-c${Date.now()}`,text:v});save();all()}
+});
+$("v-road").addEventListener("input",e=>{
+  const t=e.target;if(!t.classList.contains("note"))return;
+  if(t.value.trim())S.notes[t.dataset.k]=t.value;else delete S.notes[t.dataset.k];
+  t.previousElementSibling?.querySelector(".mini")?.classList.toggle("has",!!t.value.trim());save();
+});
+$("v-road").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.add)e.target.nextElementSibling.click()});
+
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button,.view").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");$(b.dataset.v).classList.add("on");scrollTo(0,0);chart();
+});
+$("checkin").onclick=()=>{if(!S.checkins.includes(today())){S.checkins.push(today());save();all();toast(`Streak ${streak()} hari, +5 XP`)}};
+$("addwpm").onclick=()=>{
+  const w=parseInt($("wpm").value),a=parseInt($("acc").value);if(!(w>0))return toast("Isi WPM dulu bro");
+  const b=best();S.wpm.push({d:today(),w,a:a>0?Math.min(a,100):null});$("wpm").value="";$("acc").value="";save();all();
+  toast(w>b?`Rekor baru: ${w} WPM!`:"Log kesimpen");
+};
+$("log").onclick=e=>{const b=e.target.closest("[data-i]");if(b){S.wpm.splice(+b.dataset.i,1);save();all()}};
+$("target").onchange=e=>{S.target=e.target.value;save();sett()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast("Data backup ke-copy")}catch{$("imp").value=JSON.stringify(S);$("imp").select();toast("Copy manual dari kotak di bawah")}};
+$("doimp").onclick=()=>{try{const v=JSON.parse($("imp").value);if(!v||typeof v!=="object"||!v.done)throw 0;S=norm(v);$("imp").value="";save();all();toast("Import sukses")}catch{toast("Data-nya gak valid")}};
+function restoreReset(){$("resetrow").innerHTML=`<button class="btn red" id="reset">Reset semua progress</button>`;bindReset()}
+function bindReset(){$("reset").onclick=()=>{$("resetrow").innerHTML=`<button class="btn red" id="yes">Ya, reset</button><button class="btn" id="no">Batal</button>`;$("yes").onclick=()=>{S=blank();save();all();toast("Udah di-reset");restoreReset()};$("no").onclick=restoreReset}}
+bindReset();
+
+// boot: local dulu biar instan, lalu sinkron ke akun
+const local=lsLoad();if(local)S=norm(local);
+all();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download=`data-entry-roadmap-${today()}.json`;a.click();toast("Backup ke-download")};
+$("impfile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$("imp").value=t;$("doimp").click()});e.target.value=""};
+}
+</script>
+</body>
+</html>
